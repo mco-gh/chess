@@ -13,19 +13,22 @@ const ENGINE = './vendor/stockfish/stockfish-19-lite-single.js';
 // centipawns), the fewer blunders. Their settings were tuned by playing them
 // against the 1350 level: Novice wins about a third of the time, Beginner never.
 export const LEVELS = [
-  { id: 'beginner', name: 'Beginner', blurb: 'Just learning. Leaves pieces hanging.', temp: 400, depth: 3, pv: 12 },
-  { id: 'novice', name: 'Novice', blurb: 'Knows the moves, misses plenty of tactics.', temp: 150, depth: 5, pv: 8 },
-  { id: '1350', name: '1350', blurb: 'A club newcomer. Rated about 1350.', elo: 1350, movetime: 600 },
-  { id: '1600', name: '1600', blurb: 'A steady club player. Rated about 1600.', elo: 1600, movetime: 700 },
-  { id: '1900', name: '1900', blurb: 'A strong club player. Rated about 1900.', elo: 1900, movetime: 800 },
-  { id: '2200', name: '2200', blurb: 'Master strength. Rated about 2200.', elo: 2200, movetime: 900 },
-  { id: '2500', name: '2500', blurb: 'Grandmaster strength. Rated about 2500.', elo: 2500, movetime: 1000 },
-  { id: 'max', name: 'Max', blurb: 'Stockfish at full strength. Good luck.', movetime: 1500 },
+  { id: 'beginner', temp: 400, depth: 3, pv: 12 },
+  { id: 'novice', temp: 150, depth: 5, pv: 8 },
+  { id: '1350', elo: 1350, movetime: 600 },
+  { id: '1600', elo: 1600, movetime: 700 },
+  { id: '1900', elo: 1900, movetime: 800 },
+  { id: '2200', elo: 2200, movetime: 900 },
+  { id: '2500', elo: 2500, movetime: 1000 },
+  { id: 'max', movetime: 1500 },
 ];
 
 let worker = null;
 let booting = null;
 const listeners = new Set();
+
+/** An error whose `code` says which text the page should show. */
+const failure = (code, message) => Object.assign(new Error(message), { code });
 let queue = Promise.resolve();
 
 function send(command) {
@@ -35,7 +38,7 @@ function send(command) {
 /** Wait for an output line that passes `test`; `onLine` sees every line meanwhile. */
 function until(test, { onLine, timeout = 30000 } = {}) {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => { listeners.delete(listen); reject(new Error('The chess engine stopped answering.')); }, timeout);
+    const timer = setTimeout(() => { listeners.delete(listen); reject(failure('silent', 'The chess engine stopped answering.')); }, timeout);
     const listen = (line) => {
       onLine?.(line);
       if (!test(line)) return;
@@ -56,7 +59,7 @@ export function boot() {
       for (const listen of [...listeners]) listen(String(event.data));
     });
     const failed = new Promise((_, reject) => {
-      worker.addEventListener('error', () => reject(new Error('Couldn’t start the chess engine.')), { once: true });
+      worker.addEventListener('error', () => reject(failure('start', 'Couldn’t start the chess engine.')), { once: true });
     });
     const ready = (async () => {
       send('uci');

@@ -26,6 +26,12 @@ git commit -am "Update chess"
 git push
 ```
 
+## Languages
+
+The app is in English, French, Spanish and German. All the text is in `languages/`; `i18n.js` puts
+it on the page. Run `node build/check-i18n.mjs` after changing any text: it finds missing or
+mismatched translations.
+
 ## Install on a phone
 
 The app is an installable web app: `manifest.webmanifest` describes it, and `sw.js`

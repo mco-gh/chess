@@ -26,6 +26,8 @@ const PRECACHE = [
   "./net.js",
   "./styles.css",
   "./vendor/peerjs.min.js",
+  "./vendor/stockfish/stockfish-19-lite-single.js",
+  "./vendor/stockfish/stockfish-19-lite-single.wasm",
   "./index.html"
 ];
 
